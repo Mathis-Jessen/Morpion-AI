@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Grille de Morpion</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 90%;
+            max-width: 700px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        table {
+            border-collapse: collapse;
+            margin: 0 auto;
+            background: #eaeaea;
+        }
+        td {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #333;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 36px;
+            transition: background 0.3s;
+        }
+        td a {
+            display: block;
+            width: 100%;
+            height: 100%;
+            text-decoration: none;
+            color: inherit;
+            line-height: 60px;
+        }
+        td:hover {
+            background: #d3d3d3;
+        }
+        .info {
+            margin-bottom: 20px;
+        }
+        .flash-message {
+            padding: 10px;
+            background: #eee;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .not-your-turn {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+            {% if winner == "draw" %}
+                <div class="alert alert-info">
+                    🤝 Match nul ! Personne n'a gagné.
+                </div>
+            {% elif winner %}
+                <div class="alert alert-success">
+                    🎉 L'équipe {{ winner }} a gagné la partie !
+                </div>
+            {% else %}
+                <div class="info">
+                    <h2>Tour : {{ turn + 1 }}</h2>
+                    {% if current_player %}
+                        <p>C'est au joueur {{ current_player.name }} de jouer ({{ current_player.team|capitalize }}{% if current_player.role %} - {{ current_player.role }}{% endif %}).</p>
+                    {% endif %}
+                </div>
+                {% if player_name != current_player.name %}
+                    <div class="not-your-turn">Ce n'est pas votre tour. Veuillez patienter...</div>
+            {% endif %}
+        {% endif %}
+        <table>
+            {% for i in range(grid_size) %}
+            <tr>
+                {% for j in range(grid_size) %}
+                    {% set cell_color = grid[i][j] %}
+                    {% set cell = cells[i][j] %}
+                    <td style="background: 
+                        {% if grid[i][j] == 'red' %}
+                            #ffcccc
+                        {% elif grid[i][j] == 'blue' %}
+                            #ccccff
+                        {% elif grid[i][j] == 'yellow' %}
+                            #ffff99
+                        {% else %}
+                            inherit
+                        {% endif %}; text-align: center; font-size: 28px; font-weight: bold;">
+                        
+                        {% if (grid[i][j] == '' or (grid[i][j] == 'yellow' and current_player and current_player.team not in cells[i][j].failed)) and not winner %}
+                            <a href="{{ url_for('move', game_id=game_id, row=i, col=j) }}" style="display: block; width: 100%; height: 100%; text-decoration: none; color: inherit;">
+                                {% if grid[i][j] == 'yellow' %}
+                                    Y
+                                {% endif %}
+                            </a>
+                        {% else %}
+                            {% if grid[i][j] == 'red' %}
+                                <span style="color: red;">&#10006;</span>
+                            {% elif grid[i][j] == 'blue' %}
+                                <span style="color: blue;">&#9711;</span>
+                            {% elif grid[i][j] == 'yellow' %}
+                                <span style="color: #e6ac00;">Y</span>
+                            {% endif %}
+                        {% endif %}
+                </td>
+                
+                {% endfor %}
+            </tr>
+        {% endfor %}          
+        </table>
+    </div>
+    {% if not winner %}
+    <script>
+        setTimeout(function() {
+            location.reload();
+        }, 1000);
+    </script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Nouvelle Partie - Morpion</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f7f7f7; }
+    .container { max-width: 600px; margin: 50px auto; background: #fff; padding: 30px; border-radius: 10px; }
+    h1 { text-align: center; color: #333; }
+    form { display: flex; flex-direction: column; }
+    input, button { padding: 10px; margin: 10px 0; font-size: 16px; }
+    button { background: #333; color: #fff; border: none; cursor: pointer; }
+    .flash-message { padding: 10px; background: #eee; margin-bottom: 20px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="flash-message">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    <h1>Créer une Partie</h1>
+    <form method="post">
+      <label for="host_name">Votre nom (Hôte) :</label>
+      <input type="text" id="host_name" name="host_name" required>
+      <label for="num_players">Nombre de joueurs (2 ou 4) :</label>
+      <input type="number" id="num_players" name="num_players" min="2" max="4" required>
+      <button type="submit">Créer la Partie</button>
+    </form>
+  </div>
+</body>
+</html>
